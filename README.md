@@ -1,4 +1,6 @@
-# K 线 Judge 组件化预览
+# K 线 Judge · 模块开发版
+
+**团队接入从 [模块开发手册](MODULES.md) 开始。** 先看 [接口](kflow/api.py)，再复制 [插件示例](examples/team_plugin.py) 和 [依赖图](examples/team.json)。初始图可以同时交给多个模块，Agent 只申请缺少的操作。默认 fast 使用模块运行器，生产版 V40 和上游完整 RL 保留兼容入口。
 
 [管线图、组件开关与输入输出](PIPELINE.md) · [示例清单](examples/rollouts.jsonl)
 
@@ -7,6 +9,7 @@
 ```bash
 python pipeline.py examples/rollouts.jsonl --plan
 python pipeline.py examples/rollouts.jsonl --out runs/demo
+python pipeline.py examples/rollouts.jsonl --flow examples/team.json --plugin examples.team_plugin --out runs/team
 ```
 
 ## V40 兼容入口

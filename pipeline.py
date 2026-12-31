@@ -37,7 +37,13 @@ def parse(argv=None):
     p.add_argument('--live-v40', action='store_true', help='paid V40 model grading')
     p.add_argument('--allow-network', action='store_true', help='authorize selected live engines')
     p.add_argument('--plan', action='store_true', help='validate inputs and print stages only')
+    p.add_argument('--flow',type=Path,help='JSON module graph in place of the default fast graph')
+    p.add_argument('--plugin',action='append',default=[],help='trusted importable Python module')
     a = p.parse_args(argv)
+    if a.plugin and not a.flow:
+        p.error('--plugin requires --flow')
+    if a.flow and (a.engine!='fast' or any(v is not None for v in (a.rows,a.reset,a.controls))):
+        p.error('--flow replaces the fast graph. Configure its probes in the flow file.')
     if not a.plan and not a.out:
         p.error('--out required')
     if a.engine=='off':
@@ -228,6 +234,7 @@ def stages(a, config):
 
 def run(a):
     rows = load_manifest(a)
+    nodes = []
     config = switches(a) if a.engine!='off' else {}
     plan = dict(count=len(rows),stages=stages(a,config),engine=a.engine,
                 components={k:v for k,v in config.items() if k!='rubrics'},live_v40=a.live_v40,
@@ -241,6 +248,24 @@ def run(a):
             providers.append('kline/__main__.py')
         plan['rubrics_sha256'] = {f:hashlib.sha256((a.rubrics/f).read_bytes()).hexdigest()
                                   for f in providers}
+    if a.engine=='fast':
+        from kflow import compile_flow
+        from kflow.builtins import fast_flow, registry
+        providers = registry(a.rubrics.resolve() if a.rubrics else None)
+        for plugin in a.plugin:
+            providers.load(plugin)
+        graph = read(a.flow) if a.flow else fast_flow(config)
+        nodes = compile_flow(providers,graph,allow_network=a.allow_network or a.plan)
+        plan['nodes'] = [node.describe() for node in nodes]
+        plan['plugins'] = a.plugin
+        plan['stages'] = (['validate']+(['rubrics.reprice.'+a.policy] if a.reward=='ledger' else [])
+                          +[n.id for n in nodes if not n.lazy]
+                          +(['rubrics.evaluate.'+a.policy] if a.reward=='live' else [])+['join.id'])
+        if a.flow:
+            plan['components'] = config = {}
+            if any(n.use=='controls.rubrics' for n in nodes):
+                key = 'experiments/qc/impact_controls.py'
+                plan.setdefault('rubrics_sha256',{})[key] = hashlib.sha256((a.rubrics/key).read_bytes()).hexdigest()
     if a.plan:
         print(json.dumps(plan,ensure_ascii=False,indent=2))
         return
@@ -252,12 +277,16 @@ def run(a):
     if a.reward=='ledger':
         rewards = offline_rewards(a,rows,out)
     if a.engine=='fast':
-        sys.path.insert(0,str(ROOT/'p6'))
-        from components41 import fast
+        from kflow import Runner,Task
+        from kflow.builtins import compatibility
+        runner = Runner(nodes)
         for i,item in enumerate(rows.values()):
             folder = out/f'case-{i}'
-            folder.mkdir()
-            data = fast(Path(item['workspace'])/item['html'],folder,config)
+            task = Task(item['id'],item['query'],item['answer'],Path(item['workspace']),item['html'])
+            report = runner.run(task,folder)
+            data = dict(status='collected') if a.flow else compatibility(report)
+            data.update(flow='flow.json',browser=report['browser'],
+                        findings={k:r['findings'] for k,r in report['modules'].items() if r['findings']})
             write(folder/'evidence.json',data)
             evidence[item['id']] = dict(data,artifacts=folder.name)
     elif a.engine=='v40':

@@ -144,6 +144,10 @@ def collect(ws, name, out):
     except (BrowserError, ValueError) as exc:
         return dict(status="unverified", verified=False, reason=type(exc).__name__, pixelRatio=2,
                     clipBaselineReady=False)
+    return summarize_receipt(out)
+
+
+def summarize_receipt(out):
     file = out/"receipt.json"
     receipt = read(file)
     trace = receipt["hover39"]

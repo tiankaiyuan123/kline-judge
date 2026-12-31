@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "nodes": [
+    {"id":"rules","use":"team.rules"},
+    {"id":"chart","use":"team.geometry"},
+    {"id":"zoom_tool","use":"browser.action","lazy":true,
+     "options":{"op":"zoom","pane":"price","x":0.52,"y":0.42}},
+    {"id":"interactive","use":"team.route","needs":["rules","chart"],"tools":["zoom_tool"],"budget":1},
+    {"id":"second_opinion","use":"team.route","needs":["rules","chart"],"tools":["zoom_tool"],"budget":1},
+    {"id":"layout","use":"team.layout","needs":["chart"]},
+    {"id":"review","use":"team.transport","model":"demo.offline","needs":["layout","interactive","second_opinion"]},
+    {"id":"report","use":"report.coverage","needs":["layout","interactive","second_opinion","review"]}
+  ]
+}

@@ -42,22 +42,6 @@ def external_controls(root):
     return run
 
 
-def fast(path, out, switches):
-    import hover39
-    import probe40
-    import state38
-    doc = (path.parent, path.name)
-    hover = hover39.collect(*doc, out/'hover')
-    evidence = probe40.collect(*doc, out/'interaction', hover['status'], switches=switches)
-    reset = {'status': 'disabled'}
-    if switches['reset']:
-        if hover['status'] == 'hover_canvas_growth':
-            reset = {'status': 'skipped_runaway_canvas'}
-        else:
-            reset = state38.collect(*doc, out/'reset')
-    return dict(status='collected', hover=hover, interaction=evidence, reset=reset)
-
-
 if __name__ == '__main__':
     import sys
     import json

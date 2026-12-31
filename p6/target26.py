@@ -2,10 +2,31 @@
 from common import *
 import re
 import os
+from contextlib import contextmanager
 from replay import SHELL,SCRIPT,sync_playwright,urlsplit,unquote,quote
 from playwright.sync_api import Error as PlaywrightError
 TOOL="()=>{\nconst out=[];\nfor (const el of document.querySelectorAll('body *')) {\n if (out.length>40)break;\n if (/svg|path|rect|line|canvas|script|style/i.test(el.localName))continue;\n const c=getComputedStyle(el);\n if (!['absolute','fixed'].includes(c.position)||!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;\n const b=el.getBoundingClientRect();\n if(b.width<14||b.width>660||b.height<10||b.top>=900||b.bottom<=0)continue;\n const txt=el.innerText?.trim().replace(/\\s+/g,' ').slice(0,160);\n if(!txt||!/[0-9]/.test(txt))continue;\n const bounds=[b.left,b.top,b.right,b.bottom].map(Math.round);\n let clip=[0,0,1280,900];\n for(let a=el.parentElement;a&&a!==document.body;a=a.parentElement){\n   const css=getComputedStyle(a), box=a.getBoundingClientRect();\n   if(/hidden|clip/.test(css.overflowX)){clip[0]=Math.max(clip[0],box.left);clip[2]=Math.min(clip[2],box.right)}\n   if(/hidden|clip/.test(css.overflowY)){clip[1]=Math.max(clip[1],box.top);clip[3]=Math.min(clip[3],box.bottom)}\n }\n out.push([bounds,txt,c.backgroundColor,clip.map(Math.round),c.opacity]);\n}\nreturn out\n}\n"
-def capture(ws,name,out,*,local_probe=None, pixel_ratio=1):
+@contextmanager
+def isolated_browser(shared):
+    if shared is None:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=SHELL,args=['--disable-dev-shm-usage'])
+            try:
+                yield browser
+            finally:
+                browser.close()
+        return
+    # A borrowed browser belongs to one sequential worker. Never reuse page state.
+    existing = list(shared.contexts)
+    try:
+        yield shared
+    finally:
+        for context in list(shared.contexts):
+            if context not in existing:
+                context.close()
+
+
+def capture(ws,name,out,*,local_probe=None, pixel_ratio=1, shared=None, width=1280):
     action='series'
     ws=ws.resolve()
     q='blind'
@@ -44,9 +65,8 @@ def capture(ws,name,out,*,local_probe=None, pixel_ratio=1):
         geometry,skipped=cleaned(f.evaluate('window.__probe()'))
         desc['states'][key]=dict(rect=plot.bounding_box(),geometry=geometry,skipped=skipped,width=f.evaluate('document.documentElement.scrollWidth'),pop=f.evaluate(TOOL))
         page.screenshot(path=out/(key+'.jpg'),quality=84)
-    with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path=SHELL,args=['--disable-dev-shm-usage'])
-        page,f=open_page(1280)
+    with isolated_browser(shared) as b:
+        page,f=open_page(width)
         plots=f.locator('canvas,svg').all()[:90]
         if not plots: raise ValueError('lost surface')
         def visible_area(p):
@@ -66,7 +86,6 @@ def capture(ws,name,out,*,local_probe=None, pixel_ratio=1):
             return plot.bounding_box()
         if local_probe is not None:
             local_probe(page,f,plot,snap,desc)
-            b.close()
             write(out/'receipt.json',desc)
             return
         box=center()
@@ -112,7 +131,6 @@ def capture(ws,name,out,*,local_probe=None, pixel_ratio=1):
         page.mouse.move(1,1)
         scale(4,-180,.14)
         sample('near')
-        b.close()
     write(out/'receipt.json',desc)
 DATE=re.compile(r'(?:(?:\d{2}|\d{4})[-./年])?\d{1,2}[-/月]\d{1,2}日?')
 def measure(s):

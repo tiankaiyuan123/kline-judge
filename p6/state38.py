@@ -189,6 +189,10 @@ def collect(ws, name, out):
         capture(ws, name, out, local_probe=probe, pixel_ratio=2)
     except (ValueError, BrowserError) as exc:
         return dict(status='unverified', error=type(exc).__name__, verified=False)
+    return summarize_receipt(out)
+
+
+def summarize_receipt(out):
     rec = read(out/'receipt.json')
     trace = rec['reset38']
     trace['verified'] = not (rec['errors'] or rec['blocked']) and verified(trace)
