@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>本地测试 K线图</title><style>body{padding:32px}canvas{border:1px solid gray}</style><h2>K线图  交易日</h2><canvas width="1060" height="540"></canvas><script>
+const c=document.querySelector('canvas').getContext('2d');
+c.font="14px sans-serif";
+for(let i=0;i<40;i++){
+const x=38+i*25;
+c.fillStyle=i%2?'red':'green';c.fillRect(x,50+i*8,1,65);c.fillRect(x-6,65+i*8,13,30);
+c.fillRect(x-6,480-i,13,33+i);
+if(i%6===0)c.fillText("10-"+(i+1),x-12,530)
+}
+</script>

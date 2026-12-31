@@ -1,0 +1,19 @@
+# Runs can contain private user inputs, screenshots and model responses.
+*
+!*/
+!*.py
+!*.js
+!*.md
+!requirements.txt
+!SHA256SUMS
+!qc/hierarchy.json
+!p6/goal16/fixture-query23.txt
+!p6/goal16/fixture/index.html
+.venv/
+__pycache__/
+.env*
+p6/goal16/*
+!p6/goal16/fixture/
+!p6/goal16/fixture-query23.txt
+p6/goal16/fixture/*
+!p6/goal16/fixture/index.html
