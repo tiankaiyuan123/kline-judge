@@ -1,5 +1,7 @@
 # K 线 Judge · 模块开发版
 
+**运行两套原始方案** · [V40 和 Renxi 独立运行、跨机器合并](BASELINES.md)
+
 **Renxi 和 Judge 两侧从 [kline.v1 接口协议](contracts/README.md) 开始。** [字段样例](contracts/example.json) · [JSON Schema](contracts/kline.v1.schema.json) · [管线配置](examples/bridge/flow.json) · [Renxi 插件](examples/bridge/rubrics_side.py) · [Judge 插件](examples/bridge/judge_side.py)
 
 [PDF](docs/flow/kline-flow.pdf) · [SVG](docs/flow/kline-flow.svg) · [交互图源码](docs/flow/kline-flow.html) · [下载 ZIP](https://github.com/tiankaiyuan123/kline-judge/archive/refs/heads/main.zip)
