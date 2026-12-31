@@ -73,6 +73,20 @@ def action(ctx, s):
     return Result(data)
 
 
+def action_payload(ctx, s):
+    """Expose a stable projection of the existing browser tool to external agents."""
+    import json
+    result=action(ctx,s)
+    if result.status!='ok':
+        return Result({},'unavailable',result.reason)
+    selected=result.data['selected']
+    step=result.data['steps'][selected]
+    refs=[ctx.node+'/'+key+'.jpg' for key in ('pointA','pointB','pointOut')]
+    return Result(dict(action=ctx.options['op'],frames=refs,observations=[
+        dict(key='selected_step',text=json.dumps(step,ensure_ascii=False),frames=refs)
+    ]))
+
+
 def hover_judge(ctx):
     from .browser import legacy_path
     legacy_path()
@@ -103,6 +117,7 @@ def registry(rubrics=None):
     r.add('hover.dates','probe',rows,version='40')
     r.add('zoom.reset','probe',reset,version='38')
     r.add('controls.v40','probe',controls,version='40')
+    r.add('exchange.action','probe',action_payload,validate=action_options)
     r.add('browser.action','probe',action,version='34',validate=action_options)
     r.add('judge.dpr2','judge',hover_judge,version='39')
     r.add('report.coverage','report',summary)

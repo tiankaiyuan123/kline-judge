@@ -65,9 +65,10 @@ class Node:
     model_online: bool
     width: int
     dpr: int
+    profile: str | None = None
 
     def describe(self):
-        return dict(id=self.id,use=self.use,kind=self.spec.kind,version=self.spec.version,
+        return dict(id=self.id,profile=self.profile,use=self.use,kind=self.spec.kind,version=self.spec.version,
                     online=self.spec.online or self.model_online,model=self.model,needs=self.needs,tools=self.tools,
                     options=self.options,required=self.required,lazy=self.lazy,
                     budget=self.budget if self.spec.kind=='agent' else None,
@@ -75,7 +76,11 @@ class Node:
 
 
 def compile_flow(registry: Registry, config: Data, *, allow_network=False) -> list[Node]:
-    if config.get('api')!=API_VERSION or set(config)-{'api','nodes'}:
+    from .exchange import PROFILE, check_graph
+    profile = config.get('profile')
+    if profile not in (None,PROFILE):
+        raise ValueError('unsupported exchange profile')
+    if config.get('api')!=API_VERSION or set(config)-{'api','nodes','profile'}:
         raise ValueError('expected flow api=1 and nodes')
     nodes = {}
     seen = set()
@@ -120,12 +125,14 @@ def compile_flow(registry: Registry, config: Data, *, allow_network=False) -> li
             raise ValueError('invalid viewport or tool budget')
         if use in ('hover.dpr2','zoom.reset') and (width,dpr)!=(1280,2):
             raise ValueError(use+' requires width=1280 and dpr=2')
-        if use in ('hover.dates','controls.v40','browser.action') and width!=1280:
+        if use in ('hover.dates','controls.v40','browser.action','exchange.action') and width!=1280:
             raise ValueError(use+' requires width=1280')
         nodes[name] = Node(name,use,spec,tuple(row.get('needs',[])),tuple(row.get('tools',[])),
-                           opts,budget,row.get('required',True),row.get('lazy',False),model,provider,model_online,width,dpr)
+                           opts,budget,row.get('required',True),row.get('lazy',False),model,provider,model_online,width,dpr,profile)
     if not nodes or not any(not n.lazy for n in nodes.values()):
         raise ValueError('empty pipeline')
+    if profile:
+        check_graph(nodes)
     edges = {}
     for n in nodes.values():
         for key in n.needs+n.tools:

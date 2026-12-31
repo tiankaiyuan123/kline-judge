@@ -1,5 +1,7 @@
 # K 线评测入口与兼容模式
 
+双方联调请先读 [kline.v1 接口协议](contracts/README.md)，使用 [双插件配置](examples/bridge/flow.json)。自由配置模式允许自定义 data。
+
 团队开发和自定义图请先读 [模块开发手册](MODULES.md)。本页说明默认预设和兼容入口。--flow 与 --plugin 使用独立的节点配置，替代 fast 预设。
 
 先用 `--plan` 查看实际启用的步骤。默认只在本地采集浏览器证据。在线 V40 和在线 RL 都要单独开启。

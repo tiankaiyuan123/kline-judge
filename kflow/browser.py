@@ -54,7 +54,7 @@ class Browser:
         capture(ctx.task.workspace,ctx.task.html,folder,local_probe=act,
                 shared=self.shared,width=node.width,pixel_ratio=node.dpr)
         if receipt.get('errors') or receipt.get('blocked'):
-            return Result(output.data,'unavailable','page_error_or_blocked_resource')
+            return Result({} if node.profile else output.data,'unavailable','page_error_or_blocked_resource')
         return output
 
 
@@ -66,6 +66,11 @@ def index_frames(root, node, folder):
         if path.is_symlink() or not path.resolve().is_relative_to(root) or not path.is_file():
             raise ValueError('unsafe screenshot')
         key = node.id+'/'+path.name
+        width=node.width
+        if node.use in ("browser.action","exchange.action"):
+            from PIL import Image
+            with Image.open(path) as img:
+                width=round(img.width/node.dpr)
         frames[key] = FrameRef(key,str(path.relative_to(root)),sha256(path.read_bytes()).hexdigest(),
-                               node.width,node.dpr)
+                               width,node.dpr)
     return frames

@@ -1,0 +1,269 @@
+[
+  {
+    "port": "task",
+    "data": {
+      "id": "demo",
+      "query": "检查缩放",
+      "answer": "",
+      "workspace": "chart",
+      "html": "index.html"
+    }
+  },
+  {
+    "port": "request",
+    "data": {
+      "tool": "zoom",
+      "reason": "补测缩放"
+    }
+  },
+  {
+    "port": "model_header",
+    "data": {
+      "task_id": "demo",
+      "node": "visual",
+      "prompt": "检查刻度",
+      "frames": [
+        "evidence/test.jpg"
+      ]
+    }
+  },
+  {
+    "port": "result",
+    "data": {
+      "data": {
+        "id": "demo",
+        "labels": {
+          "candle_text_overlap": null,
+          "axis_text_overlap": 1,
+          "element_overlay": null,
+          "edge_clipping": null,
+          "interaction": 0,
+          "candle_render": null,
+          "content_axis": null,
+          "usability": null
+        },
+        "unresolved": [],
+        "rl": {
+          "policy": "B",
+          "reward": 0.9,
+          "gate_failed": false,
+          "counts": {
+            "S0": 0,
+            "S1": 1,
+            "S2": 0
+          }
+        }
+      },
+      "status": "ok",
+      "reason": "",
+      "findings": []
+    }
+  },
+  {
+    "port": "tool",
+    "data": {
+      "frames": [
+        "zoom/test.jpg"
+      ],
+      "observations": [],
+      "action": "zoom"
+    }
+  },
+  {
+    "port": "rules",
+    "data": {
+      "revision": "fixture-1",
+      "rules": [
+        {
+          "id": "V1",
+          "role": "visual",
+          "item": "axis_text_overlap",
+          "gate": false,
+          "requirement": "刻度可读"
+        },
+        {
+          "id": "I1",
+          "role": "interaction",
+          "item": "interaction",
+          "gate": false,
+          "requirement": "缩放有响应"
+        },
+        {
+          "id": "F1",
+          "role": "finance",
+          "item": null,
+          "gate": false,
+          "requirement": "收益区间符合题意"
+        }
+      ]
+    }
+  },
+  {
+    "port": "evidence",
+    "data": {
+      "frames": [
+        "evidence/test.jpg"
+      ],
+      "observations": []
+    }
+  },
+  {
+    "port": "visual",
+    "data": {
+      "checks": [
+        {
+          "rule_id": "V1",
+          "outcome": "pass",
+          "frames": [
+            "evidence/test.jpg"
+          ],
+          "reason": "联调模拟初判"
+        }
+      ]
+    }
+  },
+  {
+    "port": "interaction",
+    "data": {
+      "checks": [
+        {
+          "rule_id": "I1",
+          "outcome": "unknown",
+          "frames": [
+            "evidence/test.jpg"
+          ],
+          "reason": "联调模拟初判"
+        }
+      ]
+    }
+  },
+  {
+    "port": "finance",
+    "data": {
+      "checks": [
+        {
+          "rule_id": "F1",
+          "outcome": "pass",
+          "frames": [
+            "evidence/test.jpg"
+          ],
+          "reason": "联调模拟初判"
+        }
+      ]
+    }
+  },
+  {
+    "port": "agent",
+    "data": {
+      "observations": [
+        {
+          "rule_id": "I1",
+          "text": "已采集缩放图",
+          "frames": [
+            "zoom/test.jpg"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "port": "review",
+    "data": {
+      "decisions": [
+        {
+          "rule_id": "V1",
+          "outcome": "pass",
+          "frames": [
+            "evidence/test.jpg"
+          ],
+          "reason": "联调模拟初判",
+          "root": null,
+          "severity": null,
+          "level": null
+        },
+        {
+          "rule_id": "I1",
+          "outcome": "fail",
+          "frames": [
+            "zoom/test.jpg"
+          ],
+          "reason": "模拟异常，仅测试跨模块数据传递",
+          "root": "demo-root",
+          "severity": "severe",
+          "level": "S1"
+        },
+        {
+          "rule_id": "F1",
+          "outcome": "pass",
+          "frames": [
+            "evidence/test.jpg"
+          ],
+          "reason": "联调模拟初判",
+          "root": null,
+          "severity": null,
+          "level": null
+        }
+      ]
+    }
+  },
+  {
+    "port": "reward",
+    "data": {
+      "policy": "B",
+      "reward": 0.9,
+      "gate_failed": false,
+      "counts": {
+        "S0": 0,
+        "S1": 1,
+        "S2": 0
+      }
+    }
+  },
+  {
+    "port": "report",
+    "data": {
+      "id": "demo",
+      "labels": {
+        "candle_text_overlap": null,
+        "axis_text_overlap": 1,
+        "element_overlay": null,
+        "edge_clipping": null,
+        "interaction": 0,
+        "candle_render": null,
+        "content_axis": null,
+        "usability": null
+      },
+      "unresolved": [],
+      "rl": {
+        "policy": "B",
+        "reward": 0.9,
+        "gate_failed": false,
+        "counts": {
+          "S0": 0,
+          "S1": 1,
+          "S2": 0
+        }
+      }
+    }
+  },
+  {
+    "port": "frame",
+    "data": {
+      "id": "evidence/test.jpg",
+      "path": "evidence/test.jpg",
+      "sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+      "width": 1280,
+      "dpr": 1
+    }
+  },
+  {
+    "port": "frame",
+    "data": {
+      "id": "zoom/test.jpg",
+      "path": "zoom/test.jpg",
+      "sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+      "width": 1280,
+      "dpr": 1
+    }
+  }
+]

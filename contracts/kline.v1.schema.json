@@ -1,0 +1,1053 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "kline.v1",
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "key",
+              "text",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "action",
+        "frames",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "skipped",
+            "error"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "data",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "query": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "html": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "id",
+        "query",
+        "answer",
+        "workspace",
+        "html"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 360,
+          "maximum": 1920
+        },
+        "dpr": {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "sha256",
+        "width",
+        "dpr"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "tool",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "model_header": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "node": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "prompt": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "task_id",
+        "node",
+        "prompt",
+        "frames"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "role": {
+                "enum": [
+                  "visual",
+                  "interaction",
+                  "finance"
+                ]
+              },
+              "item": {
+                "enum": [
+                  null,
+                  "candle_text_overlap",
+                  "axis_text_overlap",
+                  "element_overlay",
+                  "edge_clipping",
+                  "interaction",
+                  "candle_render",
+                  "content_axis",
+                  "usability"
+                ]
+              },
+              "requirement": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "gate": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "item",
+              "requirement",
+              "gate"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "revision",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "key",
+              "text",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "frames",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "visual": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "rule_id",
+              "outcome",
+              "reason",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "interaction": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "rule_id",
+              "outcome",
+              "reason",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "finance": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "rule_id",
+              "outcome",
+              "reason",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "rule_id",
+              "text",
+              "frames"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "outcome": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "frames": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0
+              },
+              "root": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "\\S"
+              },
+              "severity": {
+                "enum": [
+                  null,
+                  "mild",
+                  "severe"
+                ]
+              },
+              "level": {
+                "enum": [
+                  null,
+                  "S0",
+                  "S1",
+                  "S2"
+                ]
+              }
+            },
+            "required": [
+              "rule_id",
+              "outcome",
+              "reason",
+              "frames",
+              "root",
+              "severity",
+              "level"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "decisions"
+      ],
+      "additionalProperties": false
+    },
+    "reward": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "reward": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gate_failed": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "S0": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "S1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "S2": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "S0",
+            "S1",
+            "S2"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policy",
+        "reward",
+        "gate_failed",
+        "counts"
+      ],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "labels": {
+          "type": "object",
+          "properties": {
+            "candle_text_overlap": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "axis_text_overlap": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "element_overlay": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "edge_clipping": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "interaction": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "candle_render": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "content_axis": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            },
+            "usability": {
+              "enum": [
+                0,
+                1,
+                null
+              ]
+            }
+          },
+          "required": [
+            "candle_text_overlap",
+            "axis_text_overlap",
+            "element_overlay",
+            "edge_clipping",
+            "interaction",
+            "candle_render",
+            "content_axis",
+            "usability"
+          ],
+          "additionalProperties": false
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        },
+        "rl": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "policy": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ]
+                },
+                "reward": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "gate_failed": {
+                  "type": "boolean"
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "S0": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "S1": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "S2": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "S0",
+                    "S1",
+                    "S2"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "policy",
+                "reward",
+                "gate_failed",
+                "counts"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "labels",
+        "unresolved",
+        "rl"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "tool"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/tool"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "result"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/result"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "task"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/task"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "frame"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/frame"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "request"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/request"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "model_header"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/model_header"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "rules"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/rules"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "evidence"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "visual"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/visual"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "interaction"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/interaction"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "finance"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/finance"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "agent"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/agent"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "review"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/review"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "reward"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/reward"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "port": {
+          "enum": [
+            "report"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/report"
+        }
+      },
+      "required": [
+        "port",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

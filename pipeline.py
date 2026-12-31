@@ -256,6 +256,7 @@ def run(a):
             providers.load(plugin)
         graph = read(a.flow) if a.flow else fast_flow(config)
         nodes = compile_flow(providers,graph,allow_network=a.allow_network or a.plan)
+        plan['profile'] = graph.get('profile')
         plan['nodes'] = [node.describe() for node in nodes]
         plan['plugins'] = a.plugin
         plan['stages'] = (['validate']+(['rubrics.reprice.'+a.policy] if a.reward=='ledger' else [])
@@ -287,6 +288,10 @@ def run(a):
             data = dict(status='collected') if a.flow else compatibility(report)
             data.update(flow='flow.json',browser=report['browser'],
                         findings={k:r['findings'] for k,r in report['modules'].items() if r['findings']})
+            if report['profile']:
+                final = report['modules']['report']
+                data['exchange'] = final['data'] if final['status']=='ok' else None
+                data['exchange_status'] = final['status']
             write(folder/'evidence.json',data)
             evidence[item['id']] = dict(data,artifacts=folder.name)
     elif a.engine=='v40':

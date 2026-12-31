@@ -8,6 +8,7 @@ from time import monotonic
 from .api import Context, Finding, Request, Result, Task
 from .browser import Browser, index_frames
 from .graph import Node
+from .exchange import validate_node, validate_port
 
 
 def encode(value):
@@ -39,6 +40,9 @@ class Runner:
         self.browser_factory = browser_factory
 
     def run(self, task: Task, folder: Path):
+        profile = next(iter(self.nodes.values())).profile
+        if profile:
+            validate_port('task', dict(asdict(task),workspace=str(task.workspace)))
         root = folder.resolve()
         root.mkdir(parents=True,exist_ok=False,mode=0o700)
         browser = self.browser_factory()
@@ -61,6 +65,9 @@ class Runner:
             def ask(request):
                 if requests and requests[-1]['round']==len(calls):
                     raise ValueError('one model request allowed per decision')
+                if profile:
+                    validate_port('model_header',dict(task_id=request.task_id,node=request.node,
+                                  prompt=request.prompt,frames=[r.id for r,_ in request.images]))
                 requests.append(dict(model=node.model,round=len(calls),images=[ref.id for ref,_ in request.images]))
                 reply = node.provider(request)
                 if not isinstance(reply,dict):
@@ -84,14 +91,20 @@ class Runner:
                     if node.spec.kind=='probe':
                         result = browser.run(node,context(),directory)
                         captured = index_frames(root,node,directory)
+                        if profile:
+                            for ref in captured.values():
+                                validate_port('frame',asdict(ref))
                         frames.update(captured)
-                        visible.update(captured)
+                        if not profile or result.status=='ok':
+                            visible.update(captured)
                         if node.use=='hover.dpr2' and result.data.get('status') in (
                                 'hover_canvas_growth','hover_plot_clipped'):
                             stop_browser = result.data['status']
                     else:
                         result = node.spec.handler(context())
                         while isinstance(result,Request):
+                            if profile:
+                                validate_port('request',asdict(result))
                             tool = result.tool
                             if (node.spec.kind!='agent' or tool not in node.tools
                                     or len(calls)>=node.budget or tool in deps
@@ -105,6 +118,8 @@ class Runner:
                                 raise RuntimeError('requested probe failed')
                             result = node.spec.handler(context())
                     validate(result,node,visible)
+                    if profile:
+                        validate_node(context(),result)
                     if result.findings:
                         reader = context()
                         for finding in result.findings:
@@ -134,7 +149,7 @@ class Runner:
             browser.close()
         failed = [k for k,v in results.items() if self.nodes[k].required and
                   (v.status=='error' or (v.status=='skipped' and v.reason.startswith('failed dependencies')))]
-        report = dict(id=task.id,failed=failed,modules={k:asdict(v) for k,v in results.items()},
+        report = dict(id=task.id,profile=profile,failed=failed,modules={k:asdict(v) for k,v in results.items()},
                       frames={k:asdict(v) for k,v in frames.items()},trace=events,
                       unused_tools=[k for k,v in self.nodes.items() if v.lazy and k not in results],
                       browser=dict(launches=browser.launches,contexts=browser.opens))

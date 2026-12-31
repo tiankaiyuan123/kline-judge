@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "profile": "kline.v1",
+  "nodes": [
+    {"id":"rules","use":"fixture.atoms"},
+    {"id":"evidence","use":"fixture.capture"},
+    {"id":"visual","use":"fixture.judge","needs":["rules","evidence"]},
+    {"id":"interaction","use":"fixture.judge","needs":["rules","evidence"]},
+    {"id":"finance","use":"fixture.judge","needs":["rules","evidence"]},
+    {"id":"zoom","use":"exchange.action","lazy":true,"options":{"op":"zoom","pane":"price","x":0.52,"y":0.42}},
+    {"id":"agent","use":"fixture.agent","needs":["rules","evidence","visual","interaction","finance"],"tools":["zoom"],"budget":1},
+    {"id":"review","use":"fixture.review","needs":["rules","evidence","visual","interaction","finance","agent"]},
+    {"id":"reward","use":"fixture.score","needs":["rules","review"]},
+    {"id":"report","use":"fixture.report","needs":["rules","review","reward"]}
+  ]
+}

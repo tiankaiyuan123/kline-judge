@@ -1,6 +1,16 @@
 # K 线 Judge · 模块开发版
 
-**团队接入从 [模块开发手册](MODULES.md) 开始。** 先看 [接口](kflow/api.py)，再复制 [插件示例](examples/team_plugin.py) 和 [依赖图](examples/team.json)。初始图可以同时交给多个模块，Agent 只申请缺少的操作。默认 fast 使用模块运行器，生产版 V40 和上游完整 RL 保留兼容入口。
+**Renxi 和 Judge 两侧从 [kline.v1 接口协议](contracts/README.md) 开始。** [字段样例](contracts/example.json) · [JSON Schema](contracts/kline.v1.schema.json) · [管线配置](examples/bridge/flow.json) · [Renxi 插件](examples/bridge/rubrics_side.py) · [Judge 插件](examples/bridge/judge_side.py)
+
+[PDF](docs/flow/kline-flow.pdf) · [SVG](docs/flow/kline-flow.svg) · [交互图源码](docs/flow/kline-flow.html) · [下载 ZIP](https://github.com/tiankaiyuan123/kline-judge/archive/refs/heads/main.zip)
+
+图中标注 V40 与 RL Rubrics 接入前的覆盖情况。解压后用浏览器打开 docs/flow/kline-flow.html，点击节点查看双方实现和源码。示例判定为模拟数据。
+
+![K 线评测管线与双方模块覆盖情况](docs/flow/kline-flow.png)
+
+## 通用 SDK 和兼容入口
+
+**自定义管线从 [模块开发手册](MODULES.md) 开始。** 先看 [接口](kflow/api.py)，再复制 [插件示例](examples/team_plugin.py) 和 [依赖图](examples/team.json)。初始图可以同时交给多个模块，Agent 只申请缺少的操作。默认 fast 使用模块运行器，生产版 V40 和上游完整 RL 保留兼容入口。
 
 [管线图、组件开关与输入输出](PIPELINE.md) · [示例清单](examples/rollouts.jsonl)
 
