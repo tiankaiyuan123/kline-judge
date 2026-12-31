@@ -13,7 +13,7 @@ import pipeline as p
 NAMES = ('v40', 'renxi')
 
 
-def fingerprint(row):
+def fingerprints(row):
     """Portable across checkout paths. Include every delivered file, even assets."""
     files = []
     root = Path(row['workspace'])
@@ -27,7 +27,14 @@ def fingerprint(row):
                     digest.update(chunk)
             files.append((path.relative_to(root).as_posix(), digest.hexdigest()))
     payload = [row[k] for k in ('id', 'query', 'answer', 'html')] + [files]
-    return hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()
+    def digest_of(parts):
+        return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+
+    return digest_of(payload), digest_of(payload[1:])
+
+
+def fingerprint(row):
+    return fingerprints(row)[0]
 
 
 def inputs(a):
@@ -125,6 +132,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='cmd', required=True)
     run = sub.add_parser('run')
     run.add_argument('manifest', type=Path)
+    run.add_argument('--cohort', type=Path, help='directory created by benchmark.py freeze')
     run.add_argument('--only', choices=NAMES)
     run.add_argument('--rubrics', type=Path)
     run.add_argument('--policy', choices=list('ABCD'), default='B')
@@ -149,6 +157,12 @@ def main(argv=None):
     if 'renxi' in names and not a.rubrics:
         parser.error('--rubrics is required for renxi')
     prepared = {name:prepare(a,name) for name in names}
+    if a.cohort:
+        cohort = p.read(a.cohort/'cohort.json')
+        if (cohort['format'] != 'cohort.v1'
+                or any(hashes != cohort['inputs'] for _, _, hashes in prepared.values())
+                or ('renxi' in names and cohort['policy'] != a.policy)):
+            parser.error('inputs or policy differ from the frozen cohort')
     if a.plan:
         if 'renxi' in names and a.live and sys.platform != 'darwin':
             print('Renxi live requires macOS Seatbelt. Use separate runs and join.', file=sys.stderr)
