@@ -4,7 +4,7 @@
 
 要接入一项检查，先确定它需要什么输入。要动页面就写 Probe，要选补测动作就写 Agent，要根据证据给结论就写 Judge。把实现和配置放在团队自己的目录，主流程按注册名加载。
 
-[接口定义](kflow/api.py) · [注册与依赖校验](kflow/graph.py) · [运行器](kflow/runner.py) · [内置适配器](kflow/builtins.py) · [完整外部插件](examples/team_plugin.py) · [可运行配置](examples/team.json) · [合同测试](test_kflow.py)
+[接口定义](framework/interfaces.py) · [注册与依赖校验](framework/registry.py) · [运行器](framework/runner.py) · [内置适配器](modules/shared/builtins.py) · [完整外部插件](examples/team_plugin.py) · [可运行配置](examples/team.json) · [合同测试](test_kflow.py)
 
 ## 先跑一遍
 
@@ -67,7 +67,7 @@ Model 是供多个节点选用的服务。Agent、Judge 可以纯规则运行，
 例子给页面标识主图尺寸。新建可导入文件 my_probe.py。
 
 ```python
-from kflow import Context, Result, Session
+from framework import Context, Result, Session
 
 API_VERSION = 1
 

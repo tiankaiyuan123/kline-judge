@@ -2,23 +2,13 @@
 import argparse
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parent
-
-
-def write(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n',
-                    encoding='utf-8')
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
+from framework.batch import ROOT, normalize, read, write
+from modules.renxi.adapter import live_rewards, offline_rewards
+from modules.tiankaiyuan.adapter import full
 
 
 def parse(argv=None):
@@ -127,89 +117,6 @@ def load_manifest(a):
     return rows
 
 
-def normalize(rows, records, policy=None):
-    if not isinstance(records,list):
-        raise ValueError('expected result list')
-    mapped = {r['id']:r for r in records}
-    if len(mapped)!=len(records) or mapped.keys()!=rows.keys():
-        raise ValueError('missing, unknown or duplicate result ids')
-    for record in records:
-        if policy:
-            score = record['reward']
-            if (type(score) not in (float,int) or not math.isfinite(score) or not 0<=score<=1
-                    or record['policy']!=policy or record.get('errors')):
-                raise ValueError('invalid or incomplete RL output')
-        elif record['status'] not in ('collected','scored'):
-            raise ValueError('incomplete V40 result')
-    return mapped
-
-
-def offline_rewards(a, rows, out):
-    sys.path.insert(0,str(a.rubrics))
-    from kline.scoring.formal_reward import reprice
-    records = []
-    for i,item in enumerate(rows.values()):
-        doc = read(Path(item['ledger']))
-        if not doc.get('ledger') or doc.get('id',item['id'])!=item['id']:
-            raise ValueError('empty or mismatched ledger')
-        priced = reprice(doc,policy=a.policy)
-        file = out/f'repriced-{i}.json'
-        write(file,priced)
-        records.append(dict(id=item['id'],reward=priced['score'],policy=priced['rewardPolicy'],
-                            counts=priced['rewardCounts'],gate_failed=priced['gateFailed'],
-                            scores=priced['rewardScores'],report=file.name,
-                            unavailable=[k for k,v in doc.get('stateReview',{}).items()
-                                         if v.get('status')=='unavailable'],
-                            errors={k:v['error'] for k,v in doc.get('stateReview',{}).items()
-                                    if v.get('error')}))
-    return normalize(rows,records,a.policy)
-
-
-def live_rewards(a, rows, out):
-    source = out/'rollouts.jsonl'
-    source.write_text(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in rows.values()),
-                      encoding='utf-8')
-    proc = subprocess.run([str(a.rubrics/'evaluate'),str(source),'--judge',a.judge,
-                           '--policy',a.policy,'--cache',str(out/'rl-cache')],
-                          cwd=a.rubrics, check=True, stdout=subprocess.PIPE, text=True)
-    return normalize(rows,json.loads(proc.stdout),a.policy)
-
-
-def full(a, rows, out, config):
-    # V40 writes beside its code. Copy only the reviewed distribution, never caches.
-    target = out/'v40'
-    for line in (ROOT/'SHA256SUMS').read_text().splitlines():
-        digest,name = line.split('  ',1)
-        src = (ROOT/name).resolve(strict=True)
-        if not src.is_relative_to(ROOT) or Path(name).is_absolute() or '..' in Path(name).parts:
-            raise ValueError('unsafe release path')
-        if hashlib.sha256(src.read_bytes()).hexdigest()!=digest:
-            raise ValueError('distribution changed: '+name)
-        dest = target/name
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(src,dest)
-    manifest = out/'tasks.jsonl'
-    with manifest.open('w',encoding='utf-8') as stream:
-        for i,item in enumerate(rows.values()):
-            q = out/f'query-{i}.txt'
-            q.write_text(item['query'],encoding='utf-8')
-            print(json.dumps(dict(id=item['id'],directory=item['workspace'],query_file=q.name)),file=stream)
-    args = [sys.executable,'-B','components41.py',str(out/'switches.json'),
-            '--manifest',str(manifest),'--run','batch','--pages','2','--browser-slots','4']
-    if a.live_v40:
-        args.append('--live')
-    subprocess.run(args,cwd=target/'p6',check=True,stdout=sys.stderr)
-    root = target/'p6/goal16/coverage21-v24-pipeline26-probe40-batch'
-    records = [json.loads(line) for line in (root/'results.jsonl').read_text().splitlines()]
-    for record in records:
-        if record['status']!=('scored' if a.live_v40 else 'collected'):
-            raise ValueError('unexpected V40 status')
-        record['artifacts'] = str(root.relative_to(out))
-        if 'probe40' in record:
-            record['interaction'] = read(root/record['probe40']['summary'])
-    return normalize(rows,records)
-
-
 def stages(a, config):
     order = ['validate']
     if a.reward=='ledger':
@@ -249,8 +156,8 @@ def run(a):
         plan['rubrics_sha256'] = {f:hashlib.sha256((a.rubrics/f).read_bytes()).hexdigest()
                                   for f in providers}
     if a.engine=='fast':
-        from kflow import compile_flow
-        from kflow.builtins import fast_flow, registry
+        from framework import compile_flow
+        from modules.shared.builtins import fast_flow, registry
         providers = registry(a.rubrics.resolve() if a.rubrics else None)
         for plugin in a.plugin:
             providers.load(plugin)
@@ -278,8 +185,8 @@ def run(a):
     if a.reward=='ledger':
         rewards = offline_rewards(a,rows,out)
     if a.engine=='fast':
-        from kflow import Runner,Task
-        from kflow.builtins import compatibility
+        from framework import Runner,Task
+        from modules.shared.builtins import compatibility
         runner = Runner(nodes)
         for i,item in enumerate(rows.values()):
             folder = out/f'case-{i}'

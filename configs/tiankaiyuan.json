@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "baseline": "v40",
+  "rows": true,
+  "reset": true,
+  "rank": true,
+  "controls": "v40"
+}
