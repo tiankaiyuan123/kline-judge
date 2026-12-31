@@ -111,7 +111,7 @@ def judge(client,pool,slots,run,row,ts):
     ts['review_start'] = time.time()
     if 'reset38' in browser:
         from severity38 import screen as screen38
-        reviewed = screen38(client,run,raw,tip,ranked=True) if 'probe40' in browser else screen38(client,run,raw,tip)
+        reviewed = screen38(client,run,raw,tip,ranked=browser.get('rank41',True)) if 'probe40' in browser else screen38(client,run,raw,tip)
         result = evaluate(apply_hover(reviewed,hv.result()))
     else:
         result = evaluate(apply_hover(screen(client,run,raw),hv.result()))

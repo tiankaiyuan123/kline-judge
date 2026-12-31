@@ -34,7 +34,7 @@ def inputs(args):
     return entries
 
 
-def main(*, hover39=False, probe40=False):
+def main(*, hover39=False, probe40=False, components=None):
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -65,7 +65,7 @@ def main(*, hover39=False, probe40=False):
     dest = root / "results.jsonl"
     with manager as client:
         for i, path, times, error in stream(entries.values(), client=client, run=args.run,
-                recall_guard=True, impact38=True, hover39=hover39, probe40=probe40, workers=args.workers, pages=args.pages, browser_slots=args.browser_slots,
+                recall_guard=True, impact38=True, hover39=hover39, probe40=probe40, components=components, workers=args.workers, pages=args.pages, browser_slots=args.browser_slots,
                 window=args.window, api=args.api):
             row = dict(id=names[i], timing=times)
             if error or (args.live and not path):

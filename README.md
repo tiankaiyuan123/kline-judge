@@ -1,4 +1,15 @@
-# K 线 Judge V40
+# K 线 Judge 组件化预览
+
+[管线图、组件开关与输入输出](PIPELINE.md) · [示例清单](examples/rollouts.jsonl)
+
+安装依赖后，在仓库根目录运行以下命令。默认只采集本地证据。可单独接入上游控件、切换至完整 V40、回算已有 RL 账本。
+
+```bash
+python pipeline.py examples/rollouts.jsonl --plan
+python pipeline.py examples/rollouts.jsonl --out runs/demo
+```
+
+## V40 兼容入口
 
 输入一份 K 线网页和原题，输出八项 0/1 和逐项问题标签。由下游决定整题去留。深研报告接入时应单独提供目标图和对应要求。报告事实、完整轨迹与 Hint 泄漏仍需各自验收。
 
@@ -53,8 +64,7 @@
 
 ```bash
 umask 077
-git clone https://github.com/tiankaiyuan123/kline-judge.git
-cd kline-judge
+# 从本版本的源代码根目录开始
 sha256sum -c SHA256SUMS
 python3.12 -m venv .venv
 source .venv/bin/activate

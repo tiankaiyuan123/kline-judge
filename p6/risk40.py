@@ -40,7 +40,10 @@ def hint(result):
         examples = [s for s in result['samples'] if split(s['days'])]
         evidence.extend(f"实体横坐标 {s['box'][0]}–{s['box'][2]}，左中右重复读数 " +
                         '/'.join(s['days']) for s in examples[:2])
-    for field in ('period','range'):
+    if 'rubrics' in result and not result['errors']:
+        for finding in result['rubrics']['findings']:
+            evidence.append(finding['why'][:200])
+    for field in (() if 'rubrics' in result else ('period','range')):
         if result[field]=='candidate':
             steps = result['steps'][field]
             evidence.append('→'.join(s['label'] for s in steps)+' 选中状态往返变化，主图像素完全相同，'

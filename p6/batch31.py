@@ -27,7 +27,7 @@ class ScopedClient:
             prompt += SPECIALIST
         return self.client.call(run,task,prompt,images,validate)
 
-def stream(entries,*,client,run,pages=4,browser_slots=21,api=100,window=24,workers=7,adaptive=False,on_demand=False,recall_guard=False,impact38=False,hover39=False,probe40=False):
+def stream(entries,*,client,run,pages=4,browser_slots=21,api=100,window=24,workers=7,adaptive=False,on_demand=False,recall_guard=False,impact38=False,hover39=False,probe40=False,components=None):
     """Yield (input index, result path, latency record, error) in completion order.
     Set on_demand=True for the V36 evidence gate and common chart probes.
     Use workers=3 for lower peak browser memory. This is a concurrency limit,
@@ -92,14 +92,18 @@ def stream(entries,*,client,run,pages=4,browser_slots=21,api=100,window=24,worke
                 if probe40:
                     from probe40 import collect as inspect_page
                     with slots:
-                        evidence40 = inspect_page(*package(a), root/'probe40'/a, hover['status'])
+                        evidence40 = inspect_page(*package(a), root/'probe40'/a, hover['status'],
+                                                  switches=components)
                     save_once(root/'state40'/(a+'.json'),evidence40)
                     ts['probe40'] = a+'.json'
                     ts['probe40_seconds'] = evidence40['seconds']
                     row[1]['probe40'] = evidence40
+                    row[1]['rank41'] = (components or {}).get('rank', True)
             with slots:
                 start = time.monotonic()
-                if hover39 and hover['status'] == 'hover_canvas_growth':
+                if components and not components['reset']:
+                    evidence = dict(status='disabled',verified=False)
+                elif hover39 and hover['status'] == 'hover_canvas_growth':
                     # Drag and wheel sequences could multiply the backing store on each move.
                     evidence = dict(status='skipped_runaway_canvas', verified=False)
                 else:

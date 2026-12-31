@@ -194,26 +194,44 @@ def check_controls(page,frame,plot,out,result):
             result[field] = verdict(states,min(group) if kind else 0)
 
 
-def collect(ws,name,out,prior):
+def collect(ws,name,out,prior,*,switches=None):
     start = time.monotonic()
     out = Path(out)
     result = dict(rows='unavailable',range='unavailable',period='unavailable',
                   samples=[],steps={},errors=[])
+    checks = []
+    config = switches or {'rows': True, 'controls': 'v40'}
+    if config['rows']:
+        checks.append(check_rows)
+    else:
+        result['rows'] = 'disabled'
+    if config['controls']=='v40':
+        checks.append(check_controls)
+    elif config['controls']=='rubrics':
+        from components41 import external_controls
+        checks.append(external_controls(config['rubrics']))
+        result['adjustment'] = 'unavailable'
+    elif config['controls']=='off':
+        result.update(period='disabled',range='disabled')
+    else:
+        raise ValueError('unknown control provider')
     def probe(page,frame,plot,snap,desc):
-        for check in (check_rows,check_controls):
+        for check in checks:
             try:
                 check(page,frame,plot,out,result)
             except (Error,ValueError,TypeError,KeyError) as err:
                 result['errors'].append([check.__name__, 'unstable_plot' if str(err)=='unstable_plot' else type(err).__name__])
                 if check==check_rows:
                     break
-    if prior in ('hover_canvas_growth','hover_plot_clipped'):
+    if not checks:
+        result['skip']='disabled'
+    elif prior in ('hover_canvas_growth','hover_plot_clipped'):
         result['skip']=prior
     else:
         try:
             capture(ws,name,out,local_probe=probe)
         except (Error,ValueError) as err:
             result['errors'].append(['capture',type(err).__name__])
-    result['candidates'] = [key for key in ('rows','period','range') if result[key]=='candidate']
+    result['candidates'] = [key for key in ('rows','period','range','adjustment') if result.get(key)=='candidate']
     result['seconds']=round(time.monotonic()-start,3)
     return result

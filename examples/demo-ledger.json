@@ -1,0 +1,1 @@
+{"id":"demo/1","ledger":[{"id":"demo1","group":"a","actual":"S1","value":0,"weight":1,"gate":false},{"id":"demo2","group":"a","actual":"S2","value":0,"weight":1,"gate":false},{"id":"demo3","group":"b","actual":"S2","value":0,"weight":1,"gate":false}],"objective":[null,null,null],"confirmed":[]}
