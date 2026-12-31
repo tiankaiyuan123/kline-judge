@@ -1,13 +1,13 @@
 # K 线评测联调协议 · kline.v1
 
-[联调配置](../examples/bridge/flow.json) · [Python 接口](../kflow/api.py) · [字段样例](example.json) · [JSON Schema](kline.v1.schema.json) · [运行时校验](../kflow/exchange.py) · [验收测试](../test_exchange.py)
+[联调配置](../examples/bridge/flow.json) · [Python 接口](../framework/interfaces.py) · [字段样例](example.json) · [JSON Schema](kline.v1.schema.json) · [运行时校验](../framework/exchange.py) · [验收测试](../test_exchange.py)
 
 `api: 1` 约定插件调用方式，`profile: "kline.v1"` 开启本协议的字段与跨节点校验。双方保持节点 `id` 和直接依赖 `needs` 一致，修改 `use` 选择实现。省略 profile 进入自由配置模式。[流程图](../docs/flow/kline-flow.png) 的并列分支可以分别开发，Runner 当前按拓扑顺序执行。
 
 ## 两边分别改哪里
 
-- **Renxi** 从 [rubrics_side.py](../examples/bridge/rubrics_side.py) 开始。将题目拆解、原子判据映射到 `rules`，将复核结论映射到 `reward`。用任务 ID、revision、规则 ID 关联原始权重和账本。参考 [上游计分说明](https://github.com/Liu-RX/kline-rl-rubrics/blob/def781c897edeeaca882d31e7a1200846b1decea/REWARD.md)。
-- **Judge 侧** 从 [judge_side.py](../examples/bridge/judge_side.py) 开始。实现页面定位与取证、三个 Judge、补测、复核和汇总。`judge(ctx)` 可按角色拆成三个函数，分别替换配置里的 `fixture.judge`。Runner 和 Evidence Store 由 SDK 提供。
+- **Renxi** 从 [renxi/plugin.py](../modules/renxi/plugin.py) 开始。将题目拆解、原子判据映射到 `rules`，将复核结论映射到 `reward`。用任务 ID、revision、规则 ID 关联原始权重和账本。参考 [上游计分说明](https://github.com/Liu-RX/kline-rl-rubrics/blob/def781c897edeeaca882d31e7a1200846b1decea/REWARD.md)。
+- **Judge 侧** 从 [tiankaiyuan/plugin.py](../modules/tiankaiyuan/plugin.py) 开始。实现页面定位与取证、三个 Judge、补测、复核和汇总。`judge(ctx)` 可按角色拆成三个函数，分别替换配置里的 `fixture.judge`。Runner 和 Evidence Store 由 SDK 提供。
 - **双方各自验收** 时保留对方示例插件，先单独替换一个节点，再联合运行。示例使用真实截图和动作，判据、判定和分数为模拟数据。生产 V40 和完整 RL 仍走[兼容入口](../PIPELINE.md)。
 
 ## 跑通示例
@@ -19,9 +19,9 @@ python -m unittest test_exchange -v
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 python pipeline.py examples/rollouts.jsonl --flow examples/bridge/flow.json \
-  --plugin examples.bridge.rubrics_side --plugin examples.bridge.judge_side --plan
+  --plugin modules.renxi.plugin --plugin modules.tiankaiyuan.plugin --plan
 python pipeline.py examples/rollouts.jsonl --flow examples/bridge/flow.json \
-  --plugin examples.bridge.rubrics_side --plugin examples.bridge.judge_side --out runs/bridge-01
+  --plugin modules.renxi.plugin --plugin modules.tiankaiyuan.plugin --out runs/bridge-01
 KFLOW_BROWSER_TEST=1 python -m unittest test_exchange -v
 ```
 
@@ -37,7 +37,7 @@ def register(registry):
     registry.add("rx.reward", "reward", reward)
 ```
 
-复制配置，将 `fixture.atoms` 和 `fixture.score` 改为 `rx.rules` 和 `rx.reward`，用 `--plugin rx_bridge` 替换 `--plugin examples.bridge.rubrics_side`。外部包目录可由 PYTHONPATH 提供。Judge 侧同样替换 `fixture.capture`、`fixture.judge`、`fixture.agent`、`fixture.review`、`fixture.report`。在线实现声明 `online=True` 并显式加 `--allow-network`。仅加载可信插件，网络开关无法隔离任意 Python 代码。
+复制配置，将 `fixture.atoms` 和 `fixture.score` 改为 `rx.rules` 和 `rx.reward`，用 `--plugin rx_bridge` 替换 `--plugin modules.renxi.plugin`。外部包目录可由 PYTHONPATH 提供。Judge 侧同样替换 `fixture.capture`、`fixture.judge`、`fixture.agent`、`fixture.review`、`fixture.report`。在线实现声明 `online=True` 并显式加 `--allow-network`。仅加载可信插件，网络开关无法隔离任意 Python 代码。
 
 ## 调用与错误处理
 
@@ -87,7 +87,7 @@ interaction          candle_render      content_axis     usability
 ```python
 import json
 from pathlib import Path
-from kflow.exchange import validate_port
+from framework.exchange import validate_port
 
 for row in json.loads(Path("contracts/example.json").read_text(encoding="utf-8")):
     validate_port(row["port"], row["data"])

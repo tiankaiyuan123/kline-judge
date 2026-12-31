@@ -15,7 +15,7 @@ python baselines.py run examples/rollouts.jsonl --rubrics ../rubrics --out runs/
 
 ## 两台机器分别在线评测
 
-冻结同一份清单和工作区，每个工作区只保留本题的交付文件和唯一 HTML。显式填写 answer，无回答时填空字符串。完整在线评测会调用外部模型并产生费用，仅在有授权、凭据已就绪的环境执行。模型配置见 [V40 说明](README.md) 和 [Renxi 说明](https://github.com/Liu-RX/kline-rl-rubrics/blob/def781c897edeeaca882d31e7a1200846b1decea/docs/RL.md)。
+冻结同一份清单和工作区，每个工作区只保留本题的交付文件和唯一 HTML。显式填写 answer，无回答时填空字符串。完整在线评测会调用外部模型并产生费用，仅在有授权、凭据已就绪的环境执行。模型配置见 [V40 说明](V40.md) 和 [Renxi 说明](https://github.com/Liu-RX/kline-rl-rubrics/blob/def781c897edeeaca882d31e7a1200846b1decea/docs/RL.md)。
 
 ```bash
 # H20
